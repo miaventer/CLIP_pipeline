@@ -9,7 +9,7 @@ experiment="miR-eCLIP" # either miR-eCLIP or eCLIP
 base_directory="/home/miav/scratch/Verheyden_GSE242306"
 
 GENOME_INDEX_DIR="/home/miav/scratch/genomes/mm39/"
-GTF_FILE="/home/miav/scratch/genomes/mm39/gencode.vM39.basic.annotation.gtf"
+GTF_FILE="/home/miav/scratch/genomes/mm39/gencode.vM39.basic.annotation.skipper.filtered.gff3"
 
 ##############################################################
 

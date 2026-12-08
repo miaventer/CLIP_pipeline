@@ -1,21 +1,21 @@
 # merge bam files according to biological group
-# if miR-eCLIP, then chimeric bams will be in 11_chimeric_dedup
-# and nonchimeric reads will be in 11_nonchimeric_dedup
+# if miR-eCLIP, then chimeric bams will be in 10_chimeric_crosslinks
+# and nonchimeric reads will be in 9_nonchimeric_dedup
 # If regular eCLIP, then reads will be in 5_dedup
 
 ##############################################################
 # user params
 
 experiment="miR-eCLIP"
-base_directory="/home/miav/scratch/Verheyden_GSE242306"
-group_file="/home/miav/clip_pipeline/merge_groups.txt"
+base_directory="/home/miav/scratch/Verheyden_GSE242306/"
+group_file="/home/miav/Verheyden_GSE242306/merge_groups.txt"
 GENOME_DIR="/home/miav/scratch/genomes/mm39/GRCm39.primary_assembly.genome.fa"
-
+mir="Mmu-Mir-181-P1a_5p" # what it's called in miRDB
 ##############################################################
 
 if [ "$experiment" = "miR-eCLIP" ]; then
-    CHIM_INDIR="9_chimeric_dedup"
-    NONCHIM_INDIR="9_nonchimeric_dedup"
+    CHIM_INDIR="10_chimeric_crosslinks"
+    NONCHIM_INDIR="9_nonchimeric_dedup" #the non-chimeric files can't be filtered for miR
     OUTDIR="10_pureclip"
     mkdir -p $base_directory/$OUTDIR
 
@@ -24,9 +24,14 @@ if [ "$experiment" = "miR-eCLIP" ]; then
 CONDITIONS=$(awk -F',' '{print $1}' "$group_file" | sort -u)
 
 for COND in $CONDITIONS; do
+echo "merging for $COND"
     OUTFILE="$COND.merged.bam"
 
-s="$(awk -F',' -v cond="$COND" -v dir="$base_directory/$CHIM_INDIR" '$1==cond {print dir "/" "chimeric." $2 ".dedup.bam"}' "$group_file")"
+# just for merging the deduped files
+#s="$(awk -F',' -v cond="$COND" -v dir="$base_directory/$CHIM_INDIR" '$1==cond {print dir "/" "chimeric." $2 ".dedup.bam"}' "$group_file")"
+
+# for merging the miR filtered files
+s="$(awk -F',' -v cond="$COND" -v dir="$base_directory/$CHIM_INDIR" -v mir="$mir" '$1==cond {print dir "/chimeric." $2 "." mir ".bam"}' "$group_file")"
 
 samtools merge -f "chimeric.$OUTFILE" $s
 samtools index "chimeric.$OUTFILE"

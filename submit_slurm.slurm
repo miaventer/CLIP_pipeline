@@ -3,10 +3,10 @@
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=16      # Number of MPI processes on this node
 #SBATCH --mem=128G                # Total memory for the node
-#SBATCH --time=10:00:00           # Time limit (HH:MM:SS)
+#SBATCH --time=20:00:00           # Time limit (HH:MM:SS)
 #SBATCH --mail-type=END,FAIL     # Notifications for job success (END) and failure (FAIL)
 #SBATCH --mail-user=mia.venter@ualberta.ca
-#SBATCH --job-name=Verheyden
+#SBATCH --job-name=filtered_gff3
 
 chimeric="true" # if true, run miR-eCLIP, if false, run regular eCLIP
 
@@ -66,31 +66,31 @@ chimeric="true" # if true, run miR-eCLIP, if false, run regular eCLIP
 #module swap StdEnv/2020 StdEnv/2023
 
 # ALIGNMENT WITH STAR
-module purge
-module load star/2.7.11b
-module load samtools
-./10-align_star.sh
-./11-index_bam.sh
+#module purge
+#module load star/2.7.11b
+#module load samtools
+#./10-align_star.sh
+#./11-index_bam.sh
 
 # DEDUP
-module purge
-module load python/3.11
-virtualenv --no-download $SLURM_TMPDIR/env
-source $SLURM_TMPDIR/env/bin/activate
-pip install --no-index --upgrade pip
+#module purge
+#module load python/3.11
+#virtualenv --no-download $SLURM_TMPDIR/env
+#source $SLURM_TMPDIR/env/bin/activate
+#pip install --no-index --upgrade pip
 
-pip install --no-index -r /home/miav/umi_req.txt
+#pip install --no-index -r /home/miav/umi_req.txt
 
-./12-dedup.sh
+#./12-dedup.sh
 
-deactivate
+#deactivate
 
 # GET CROSSLINKS	
-module purge
-module load samtools
-module load bedtools
-module load kent_tools/486
-./13-get_crosslinks.sh
+#module purge
+#module load samtools
+#module load bedtools
+#module load kent_tools/486
+#./13-get_crosslinks.sh
 
 # PURECLIP
 ./14-pureclip.sh
